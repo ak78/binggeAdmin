@@ -1,0 +1,10 @@
+# 本地开发配置示例，启动时：--spring.profiles.active=dev
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/bingge_admin
+    username: postgres
+    password: postgres
+
+logging:
+  level:
+    com.bingge.admin: DEBUG

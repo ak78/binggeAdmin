@@ -1,0 +1,4 @@
+# 启用 AI 填表：export DASHSCOPE_API_KEY=... 且 --spring.profiles.active=ai
+spring:
+  autoconfigure:
+    exclude: []

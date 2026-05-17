@@ -1,0 +1,51 @@
+spring:
+  application:
+    name: binggeAdmin
+  autoconfigure:
+    exclude:
+      - com.alibaba.cloud.ai.autoconfigure.dashscope.DashScopeAgentAutoConfiguration
+      - com.alibaba.cloud.ai.autoconfigure.dashscope.DashScopeChatAutoConfiguration
+      - com.alibaba.cloud.ai.autoconfigure.dashscope.DashScopeEmbeddingAutoConfiguration
+      - com.alibaba.cloud.ai.autoconfigure.dashscope.DashScopeImageAutoConfiguration
+      - com.alibaba.cloud.ai.autoconfigure.dashscope.DashScopeAudioTranscriptionAutoConfiguration
+      - com.alibaba.cloud.ai.autoconfigure.dashscope.DashScopeAudioSpeechAutoConfiguration
+      - com.alibaba.cloud.ai.autoconfigure.dashscope.DashScopeRerankAutoConfiguration
+  ai:
+    dashscope:
+      # 可选：未设置时跳过 DashScope 自动配置，应用仍可启动；AI 填表需 export DASHSCOPE_API_KEY=...
+      api-key: ${DASHSCOPE_API_KEY:}
+      chat:
+        options:
+          model: qwen-plus
+  datasource:
+    url: jdbc:postgresql://localhost:5432/bingge_admin
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+  flyway:
+    enabled: true
+    # 多模块共用 Flyway 时版本号全局唯一：platform=V1, crawler=V2, 新模块递增
+    locations: classpath:db/migration/platform,classpath:db/migration/crawler
+    baseline-on-migrate: true
+
+server:
+  port: 8080
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+bingge:
+  admin:
+    modules:
+      crawler:
+        enabled: true
+        result-storage-path: ./data/crawler-results
+        user-agent: binggeAdmin-Crawler/1.0
+
+logging:
+  level:
+    com.bingge.admin: INFO
+    org.flywaydb: INFO

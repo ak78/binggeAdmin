@@ -1,0 +1,38 @@
+# Java
+backend/**/target/
+*.class
+*.jar
+*.war
+.idea/
+*.iml
+.settings/
+.project
+.classpath
+
+# Node
+frontend/**/node_modules/
+frontend/**/dist/
+*.local
+
+# Env
+.env
+.env.local
+.env.*.local
+!.env.development
+!.env.example
+
+# IDE (keep shared code style optional)
+.idea/workspace.xml
+.idea/usage.statistics.xml
+.idea/shelf/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Crawler results
+data/
