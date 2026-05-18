@@ -31,7 +31,7 @@
 
       <div class="toolbar">
         <el-button type="primary" @click="$router.push('/crawler/tasks/create')">新增任务</el-button>
-        <el-button type="warning" :disabled="!selectedIds.length" @click="handleBatchStop">
+        <el-button type="warning" :disabled="!hasStoppableSelection" @click="handleBatchStop">
           批量停止
         </el-button>
       </div>
@@ -71,8 +71,12 @@
         <el-table-column label="操作" width="240" fixed="right">
           <template #default="{ row }">
             <el-button link type="primary" @click="goDetail(row.id)">详情</el-button>
-            <el-button link type="success" @click="handleStart(row)">执行</el-button>
-            <el-button link type="warning" @click="handleStop(row)">停止</el-button>
+            <el-button link type="success" :disabled="!canStartTask(row)" @click="handleStart(row)">
+              执行
+            </el-button>
+            <el-button link type="warning" :disabled="!canStopTask(row)" @click="handleStop(row)">
+              停止
+            </el-button>
             <el-button link type="danger" @click="handleDelete(row)">删除</el-button>
           </template>
         </el-table-column>
@@ -92,7 +96,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
@@ -104,12 +108,16 @@ import {
 } from '@/api/modules/crawler/task'
 import { RESULT_STATUS_MAP, TASK_STATUS_MAP, TASK_TYPE_OPTIONS } from '@/constants/crawlerStatus'
 import type { CrawlerTaskVO, TaskQuery } from '@/types/modules/crawler'
+import { canStartTask, canStopTask } from '@/utils/taskActions'
 
 const router = useRouter()
 const loading = ref(false)
 const tableData = ref<CrawlerTaskVO[]>([])
 const total = ref(0)
 const selectedIds = ref<number[]>([])
+const selectedRows = ref<CrawlerTaskVO[]>([])
+
+const hasStoppableSelection = computed(() => selectedRows.value.some(canStopTask))
 
 const query = reactive<TaskQuery>({
   page: 1,
@@ -122,6 +130,7 @@ const query = reactive<TaskQuery>({
 })
 
 function onSelectionChange(rows: CrawlerTaskVO[]) {
+  selectedRows.value = rows
   selectedIds.value = rows.map((r) => r.id)
 }
 
@@ -164,11 +173,17 @@ async function handleStop(row: CrawlerTaskVO) {
 }
 
 async function handleBatchStop() {
-  await ElMessageBox.confirm(`确定停止选中的 ${selectedIds.value.length} 个任务？`, '提示', {
+  const stoppableIds = selectedRows.value.filter(canStopTask).map((r) => r.id)
+  if (!stoppableIds.length) {
+    ElMessage.warning('所选任务均不在执行中，无法停止')
+    return
+  }
+  await ElMessageBox.confirm(`确定停止选中的 ${stoppableIds.length} 个执行中任务？`, '提示', {
     type: 'warning'
   })
-  await batchStopTasks(selectedIds.value)
+  await batchStopTasks(stoppableIds)
   ElMessage.success('已批量停止')
+  selectedRows.value = []
   selectedIds.value = []
   loadData()
 }

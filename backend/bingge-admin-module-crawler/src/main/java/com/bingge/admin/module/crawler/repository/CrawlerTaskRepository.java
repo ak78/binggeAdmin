@@ -16,6 +16,7 @@ import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -225,6 +226,18 @@ public class CrawlerTaskRepository {
         vo.setCreatedAt(toInstant(rs.getTimestamp("created_at")));
         vo.setUpdatedAt(toInstant(rs.getTimestamp("updated_at")));
         return vo;
+    }
+
+    /**
+     * 查询历史任务中已使用的类型（去重、非空）。
+     */
+    public List<String> findDistinctTypes() {
+        String sql = """
+                SELECT DISTINCT type FROM crawler.crawler_task
+                WHERE deleted = false AND type IS NOT NULL AND TRIM(type) <> ''
+                ORDER BY type
+                """;
+        return jdbc.queryForList(sql, Map.of(), String.class);
     }
 
     private Instant toInstant(Timestamp ts) {

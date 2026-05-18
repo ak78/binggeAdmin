@@ -7,14 +7,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.springframework.stereotype.Component;
 
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.Duration;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -27,28 +24,18 @@ public class CrawlerEngine {
 
     private final CrawlerProperties properties;
     private final ObjectMapper objectMapper = new ObjectMapper();
-    private final HttpClient httpClient;
 
     public CrawlerEngine(CrawlerProperties properties) {
         this.properties = properties;
-        this.httpClient = HttpClient.newBuilder()
-                .connectTimeout(Duration.ofSeconds(15))
-                .followRedirects(HttpClient.Redirect.NORMAL)
-                .build();
     }
 
     /**
      * 执行抓取并落盘，返回结果文件路径与预览 JSON。
      */
     public CrawlOutcome crawl(CrawlerTaskDetailVO task, long resultId) throws Exception {
-        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(task.getTargetUrl()))
-                .timeout(Duration.ofSeconds(30))
-                .header("User-Agent", properties.getUserAgent())
-                .GET();
-        if (task.getAuthToken() != null && !task.getAuthToken().isBlank()) {
-            builder.header("Authorization", "Bearer " + task.getAuthToken());
-        }
-        HttpResponse<String> response = httpClient.send(builder.build(), HttpResponse.BodyHandlers.ofString());
+        Map<String, String> headers = CrawlerHttpHelper.resolveHeaders(task);
+        HttpResponse<String> response = CrawlerHttpHelper.fetch(
+                task.getTargetUrl(), properties.getUserAgent(), headers);
         if (response.statusCode() >= 400) {
             throw new IllegalStateException("HTTP " + response.statusCode());
         }
@@ -62,6 +49,10 @@ public class CrawlerEngine {
         preview.put("httpStatus", response.statusCode());
         preview.put("contentLength", html == null ? 0 : html.length());
         extractTitle(html, preview);
+        JsonNode rules = task.getCrawlRules();
+        if (rules != null) {
+            preview.set("extractedFields", CrawlerRuleProbe.extractFields(html, rules));
+        }
 
         return new CrawlOutcome(file.toString(), preview);
     }

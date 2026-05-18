@@ -107,8 +107,13 @@ public class CrawlerTaskService {
         }
     }
 
+    @Transactional
     public StartTaskResponse start(long id) {
-        ensureExists(id);
+        CrawlerTaskDetailVO task = ensureExists(id);
+        if (TaskStatus.PAUSED.name().equals(task.getTaskStatus())) {
+            taskRepository.updateTaskStatus(id, TaskStatus.PENDING);
+            scheduleRegistry.reschedule(id);
+        }
         long resultId = resultOrchestrator.runOnce(id);
         return new StartTaskResponse(resultId);
     }
@@ -121,6 +126,10 @@ public class CrawlerTaskService {
         List<CrawlerTaskVO> records = taskRepository.findPage(query);
         long total = taskRepository.count(query);
         return PageResult.of(records, total, query);
+    }
+
+    public List<String> listDistinctTypes() {
+        return taskRepository.findDistinctTypes();
     }
 
     private CrawlerTaskDetailVO ensureExists(long id) {

@@ -12,6 +12,7 @@ public class CrawlerValidateResponse {
     private boolean passed;
     private List<String> warnings = new ArrayList<>();
     private List<String> errors = new ArrayList<>();
+    private CrawlerValidateDetail detail;
 
     public boolean isPassed() {
         return passed;
@@ -35,5 +36,13 @@ public class CrawlerValidateResponse {
 
     public void setErrors(List<String> errors) {
         this.errors = errors;
+    }
+
+    public CrawlerValidateDetail getDetail() {
+        return detail;
+    }
+
+    public void setDetail(CrawlerValidateDetail detail) {
+        this.detail = detail;
     }
 }

@@ -18,7 +18,7 @@ binggeAdmin/
 │   ├── bingge-admin-module-crawler/ # 爬虫模块（P0 占位）
 │   └── bingge-admin-start/          # 可运行装配模块（打包入口）
 ├── frontend/bingge-admin-web/       # 前端 SPA
-└── docs/                            # 架构与模块文档
+└── docs/                            # 架构与模块文档（入口见 docs/README.md）
 ```
 
 ## 快速开始

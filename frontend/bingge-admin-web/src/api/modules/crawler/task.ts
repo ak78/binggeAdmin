@@ -45,12 +45,68 @@ export function startTask(id: number) {
   return unwrap<{ resultId: number }>(request.post(`/modules/crawler/tasks/${id}/start`))
 }
 
+export interface ValidateDetail {
+  robots?: { blocked: boolean; message?: string }
+  reachability?: { reachable: boolean; message?: string }
+  probe?: {
+    success: boolean
+    message?: string
+    httpStatus?: number
+    contentType?: string
+    title?: string
+    extractedFields?: Record<string, string[]>
+    bodySnippet?: string
+    pipelineStepCount?: number
+  }
+}
+
 export interface ValidateResponse {
   passed: boolean
   warnings: string[]
   errors: string[]
+  detail?: ValidateDetail
 }
 
 export function validateTask(data: CrawlerTaskForm) {
   return unwrap<ValidateResponse>(request.post('/modules/crawler/tasks/validate', data))
+}
+
+export function fetchTaskTypes() {
+  return unwrap<string[]>(request.get('/modules/crawler/tasks/types'))
+}
+
+export interface PreviewResponse {
+  httpStatus: number
+  contentType: string
+  title?: string
+  bodyPreview?: string
+  truncated?: boolean
+  jsonPreview?: unknown
+  contentLength: number
+}
+
+export function previewTarget(data: {
+  targetUrl: string
+  crawlRules?: Record<string, unknown>
+  stepUrl?: string
+}) {
+  return unwrap<PreviewResponse>(request.post('/modules/crawler/tasks/preview', data))
+}
+
+export function createEmbedSession(data: {
+  targetUrl: string
+  crawlRules?: Record<string, unknown>
+  stepUrl?: string
+}) {
+  return unwrap<{ embedId: string }>(request.post('/modules/crawler/tasks/embed-session', data))
+}
+
+export function probeSelector(data: {
+  targetUrl: string
+  selector: string
+  crawlRules?: Record<string, unknown>
+}) {
+  return unwrap<{ matchCount: number; samples: string[] }>(
+    request.post('/modules/crawler/tasks/probe-selector', data)
+  )
 }
